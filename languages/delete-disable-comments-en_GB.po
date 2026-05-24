@@ -1,70 +1,254 @@
-# Copyright (C) 2024 Andreas Ostheimer
+# Copyright (C) 2026 Andreas Ostheimer
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Delete & Disable Comments 1.0.0\n"
+"Project-Id-Version: Delete & Disable Comments 1.0.5\n"
 "Report-Msgid-Bugs-To: https://github.com/ostheimer/delete-disable-wp-comments/issues\n"
-"POT-Creation-Date: 2024-03-23 09:07+0100\n"
-"PO-Revision-Date: 2024-03-23 10:15+0100\n"
+"POT-Creation-Date: 2026-05-21 12:00+0200\n"
+"PO-Revision-Date: 2026-05-21 12:00+0200\n"
 "Last-Translator: Andreas Ostheimer\n"
-"Language-Team: English (United Kingdom)\n"
+"Language-Team: English (UK)\n"
 "Language: en_GB\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Codex\n"
 
+#: admin/admin-page.php:10
+#: delete-disable-comments.php:93
+#: delete-disable-comments.php:94
 msgid "Delete & Disable Comments"
 msgstr "Delete & Disable Comments"
 
+#: admin/admin-page.php:15
+#: delete-disable-comments.php:79
 msgid "Delete Spam Comments"
 msgstr "Delete Spam Comments"
 
+#: admin/admin-page.php:16
 msgid "Remove all comments marked as spam from your database."
 msgstr "Remove all comments marked as spam from your database."
 
+#: admin/admin-page.php:23
+#: delete-disable-comments.php:80
 msgid "Delete All Comments"
 msgstr "Delete All Comments"
 
+#: admin/admin-page.php:24
 msgid "Remove all comments from your website. You can download a backup before deletion."
 msgstr "Remove all comments from your website. You can download a backup before deletion."
 
+#: admin/admin-page.php:29
+#: delete-disable-comments.php:81
 msgid "Download Backup"
 msgstr "Download Backup"
 
+#: admin/admin-page.php:34
 msgid "Disable Comments"
 msgstr "Disable Comments"
 
+#: admin/admin-page.php:35
 msgid "Toggle comments on or off for your entire website."
 msgstr "Toggle comments on or off for your entire website."
 
+#: admin/admin-page.php:43
+#: admin/admin-page.php:44
+#: delete-disable-comments.php:63
+#: delete-disable-comments.php:64
+#: includes/functions.php:400
+#: includes/functions.php:401
 msgid "Comments are currently disabled"
 msgstr "Comments are currently disabled"
 
+#: admin/admin-page.php:43
+#: admin/admin-page.php:44
+#: delete-disable-comments.php:63
+#: delete-disable-comments.php:64
+#: includes/functions.php:400
+#: includes/functions.php:401
 msgid "Comments are currently enabled"
 msgstr "Comments are currently enabled"
 
-msgid "Comments have been disabled site-wide."
-msgstr "Comments have been disabled site-wide."
+#: admin/admin-page.php:64
+msgid "%d post in your database still has open comments or pings."
+msgid_plural "%d posts in your database still have open comments or pings."
+msgstr[0] "%d post in your database still has open comments or pings."
+msgstr[1] "%d posts in your database still have open comments or pings."
 
-msgid "Comments have been enabled site-wide."
-msgstr "Comments have been enabled site-wide."
+#: admin/admin-page.php:76
+msgid "Click the button below to close them in a single safe SQL update. This bypasses save_post hooks and is compatible with WPML, Yoast, and other plugins."
+msgstr "Click the button below to close them in a single safe SQL update. This bypasses save_post hooks and is compatible with WPML, Yoast, and other plugins."
 
-msgid "%d spam comment has been deleted."
-msgid_plural "%d spam comments have been deleted."
-msgstr[0] "%d spam comment has been deleted."
-msgstr[1] "%d spam comments have been deleted."
+#: admin/admin-page.php:79
+#: delete-disable-comments.php:82
+msgid "Close all comments now"
+msgstr "Close all comments now"
 
-msgid "%d comment has been deleted."
-msgid_plural "%d comments have been deleted."
-msgstr[0] "%d comment has been deleted."
-msgstr[1] "%d comments have been deleted."
+#: admin/admin-page.php:95
+msgid "Yes"
+msgstr "Yes"
 
+#: admin/admin-page.php:98
+msgid "No"
+msgstr "No"
+
+#: delete-disable-comments.php:61
 msgid "Error toggling comments."
 msgstr "Error toggling comments."
 
+#: delete-disable-comments.php:62
+msgid "Network error while updating comments."
+msgstr "Network error while updating comments."
+
+#: delete-disable-comments.php:65
+msgid "Do you really want to delete all spam comments?"
+msgstr "Do you really want to delete all spam comments?"
+
+#: delete-disable-comments.php:66
+msgid "Do you really want to delete ALL comments? This action cannot be undone!"
+msgstr "Do you really want to delete ALL comments? This action cannot be undone!"
+
+#: delete-disable-comments.php:67
+msgid "Deleting..."
+msgstr "Deleting..."
+
+#: delete-disable-comments.php:68
+msgid "Updating..."
+msgstr "Updating..."
+
+#: delete-disable-comments.php:69
+msgid "Creating backup..."
+msgstr "Creating backup..."
+
+#: delete-disable-comments.php:70
+msgid "Spam comments have been successfully deleted."
+msgstr "Spam comments have been successfully deleted."
+
+#: delete-disable-comments.php:71
+msgid "All comments have been successfully deleted."
+msgstr "All comments have been successfully deleted."
+
+#: delete-disable-comments.php:72
+msgid "Backup has been successfully created."
+msgstr "Backup has been successfully created."
+
+#: delete-disable-comments.php:73
+msgid "Error deleting spam comments."
+msgstr "Error deleting spam comments."
+
+#: delete-disable-comments.php:74
+msgid "Error deleting all comments."
+msgstr "Error deleting all comments."
+
+#: delete-disable-comments.php:75
+msgid "Error creating backup."
+msgstr "Error creating backup."
+
+#: delete-disable-comments.php:76
+msgid "Network error while deleting spam comments."
+msgstr "Network error while deleting spam comments."
+
+#: delete-disable-comments.php:77
+msgid "Network error while deleting all comments."
+msgstr "Network error while deleting all comments."
+
+#: delete-disable-comments.php:78
+msgid "Network error while creating backup."
+msgstr "Network error while creating backup."
+
+#: delete-disable-comments.php:83
+msgid "Closing..."
+msgstr "Closing..."
+
+#: delete-disable-comments.php:84
+msgid "Error closing comments."
+msgstr "Error closing comments."
+
+#: delete-disable-comments.php:85
+msgid "Network error while closing comments."
+msgstr "Network error while closing comments."
+
+#: delete-disable-comments.php:86
+msgid "Error loading status."
+msgstr "Error loading status."
+
+#: delete-disable-comments.php:325
 msgid "Comments are closed."
 msgstr "Comments are closed."
 
-msgid "Comments are disabled."
-msgstr "Comments are disabled." 
+#: includes/functions.php:26
+#: includes/functions.php:85
+#: includes/functions.php:139
+#: includes/functions.php:261
+#: includes/functions.php:344
+#: includes/functions.php:381
+msgid "Security check failed."
+msgstr "Security check failed."
+
+#: includes/functions.php:33
+#: includes/functions.php:92
+#: includes/functions.php:146
+#: includes/functions.php:269
+#: includes/functions.php:351
+#: includes/functions.php:389
+msgid "Insufficient permissions."
+msgstr "Insufficient permissions."
+
+#: includes/functions.php:67
+msgid "Successfully deleted %d spam comments."
+msgstr "Successfully deleted %d spam comments."
+
+#: includes/functions.php:74
+msgid "No spam comments found."
+msgstr "No spam comments found."
+
+#: includes/functions.php:123
+msgid "Successfully deleted all comments."
+msgstr "Successfully deleted all comments."
+
+#: includes/functions.php:128
+msgid "No comments found."
+msgstr "No comments found."
+
+#: includes/functions.php:190
+msgid "No comments found to backup."
+msgstr "No comments found to back up."
+
+#: includes/functions.php:214
+msgid "Could not initialize WP_Filesystem. Check file permissions or provide FTP credentials if required."
+msgstr "Could not initialise WP_Filesystem. Check file permissions or provide FTP credentials if required."
+
+#: includes/functions.php:232
+msgid "Failed to create backup file."
+msgstr "Failed to create backup file."
+
+#: includes/functions.php:249
+msgid "Backup created successfully."
+msgstr "Backup created successfully."
+
+#: includes/functions.php:277
+msgid "Invalid input format."
+msgstr "Invalid input format."
+
+#: includes/functions.php:287
+msgid "Invalid boolean value."
+msgstr "Invalid boolean value."
+
+#: includes/functions.php:303
+msgid "Failed to update comment settings."
+msgstr "Failed to update comment settings."
+
+#: includes/functions.php:318
+msgid "Comments have been disabled site-wide. Use \"Close all comments now\" below if existing posts still allow comments."
+msgstr "Comments have been disabled site-wide. Use \"Close all comments now\" below if existing posts still allow comments."
+
+#: includes/functions.php:321
+msgid "Comments have been enabled site-wide."
+msgstr "Comments have been enabled site-wide."
+
+#: includes/functions.php:362
+msgid "%d post was closed."
+msgid_plural "%d posts were closed."
+msgstr[0] "%d post was closed."
+msgstr[1] "%d posts were closed."

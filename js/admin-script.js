@@ -99,30 +99,67 @@ jQuery(document).ready(function($) {
         var $toggle = $(this);
         var $statusLabel = $('.toggle-label');
         var disabled = $toggle.is(':checked');
+        var previousChecked = !disabled;
 
-        $statusLabel.text(ddwpcAjax.updating); // Use prefixed JS object
+        $statusLabel.text(ddwpcAjax.updating);
+        $toggle.prop('disabled', true);
 
-        $.post(ddwpcAjax.ajaxurl, { // Use prefixed JS object
-            action: 'ddwpc_toggle_comments', // Prefixed action
-            nonce: ddwpcAjax.nonce, // Use prefixed JS object
-            disabled: disabled ? 'true' : 'false' // Send as string
+        $.post(ddwpcAjax.ajaxurl, {
+            action: 'ddwpc_toggle_comments',
+            nonce: ddwpcAjax.nonce,
+            disabled: disabled ? 'true' : 'false'
+        })
+        .done(function(response) {
+            if (response && response.success) {
+                // Reload so the maintenance notice and open-post count render server-side.
+                window.location.reload();
+                return;
+            }
+
+            var errorMessage = (response && response.data && response.data.message)
+                ? response.data.message
+                : ddwpcAjax.error_toggling;
+            showMessage(errorMessage, 'error');
+            $toggle.prop('checked', previousChecked);
+            $statusLabel.text(previousChecked ? ddwpcAjax.comments_disabled : ddwpcAjax.comments_enabled);
+        })
+        .fail(function() {
+            showMessage(ddwpcAjax.network_error, 'error');
+            $toggle.prop('checked', previousChecked);
+            $statusLabel.text(previousChecked ? ddwpcAjax.comments_disabled : ddwpcAjax.comments_enabled);
+        })
+        .always(function() {
+            $toggle.prop('disabled', false);
+        });
+    });
+
+    // Handle "Close all comments now" maintenance action
+    $(document).on('click', '#ddwpc-close-all-now', function() {
+        var $button = $(this);
+        var $notice = $button.closest('.ddwpc-maintenance-notice');
+        var $count  = $notice.find('.ddwpc-open-posts-count');
+
+        $button.text(ddwpcAjax.closing_now).prop('disabled', true);
+
+        $.post(ddwpcAjax.ajaxurl, {
+            action: 'ddwpc_close_all_now',
+            nonce: ddwpcAjax.nonce
         }, function(response) {
+            $button.text(ddwpcAjax.close_all_now_button).prop('disabled', false);
             if (response.success) {
-                $statusLabel.text(response.data.message);
-                $('.comment-status').removeClass('enabled disabled').addClass(response.data.status);
-                 // Ensure the toggle visually matches the state if AJAX call succeeded
-                $toggle.prop('checked', response.data.status === 'disabled');
+                showMessage(response.data.message, 'success');
+                if (typeof response.data.remaining !== 'undefined') {
+                    $count.text(response.data.remaining);
+                    if (response.data.remaining === 0) {
+                        $notice.fadeOut();
+                    }
+                }
             } else {
-                showMessage(response.data.message || ddwpcAjax.error_toggling, 'error'); // Use prefixed JS object
-                // Revert visual state on error
-                $toggle.prop('checked', !disabled);
-                $statusLabel.text(disabled ? ddwpcAjax.comments_enabled : ddwpcAjax.comments_disabled); // Use prefixed JS object
+                showMessage((response.data && response.data.message) || ddwpcAjax.error_close_all_now, 'error');
             }
         }).fail(function() {
-            showMessage(ddwpcAjax.network_error, 'error'); // Use prefixed JS object
-            // Revert visual state on error
-            $toggle.prop('checked', !disabled);
-            $statusLabel.text(disabled ? ddwpcAjax.comments_enabled : ddwpcAjax.comments_disabled); // Use prefixed JS object
+            $button.text(ddwpcAjax.close_all_now_button).prop('disabled', false);
+            showMessage(ddwpcAjax.network_error_close_all_now, 'error');
         });
     });
 
@@ -143,11 +180,11 @@ jQuery(document).ready(function($) {
             } else {
                 // Handle error fetching status if necessary
                 console.error('Error fetching initial comment status:', response.data.message);
-                $statusLabel.text('Error loading status');
+                $statusLabel.text(ddwpcAjax.error_loading_status);
             }
         }).fail(function() {
             console.error('Network error fetching initial comment status.');
-            $statusLabel.text('Error loading status');
+            $statusLabel.text(ddwpcAjax.error_loading_status);
         });
     }
     
