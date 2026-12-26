@@ -11,6 +11,8 @@ jQuery(document).ready(function($) {
     // Function to show confirmation dialog
     function showConfirmDialog(message, callback) {
         var $dialog = $('#confirm-dialog');
+        // An open question must never change under the administrator's cursor.
+        if ($dialog.is(':visible')) return;
         var returnFocus = document.activeElement;
         function closeDialog(confirmed) {
             $dialog.off('keydown').hide();
@@ -42,30 +44,107 @@ jQuery(document).ready(function($) {
         });
     }
 
-    function refreshCounts() {
-        $.post(ddwpcAjax.ajaxurl, { action: 'ddwpc_get_counts', nonce: ddwpcAjax.nonce })
-            .done(function(response) {
-                if (!response || !response.success) return;
-                $.each(['public', 'reviews', 'notes', 'other'], function(_, scope) {
-                    $('.ddwpc-scope-count[data-scope="' + scope + '"]').text(response.data[scope]);
-                });
-                $('.ddwpc-count strong').text(response.data.public_spam);
-            });
+    // Returns null while the date is incomplete: browsers report such a date as
+    // empty, which would otherwise silently mean "no date filter".
+    function readFilters() {
+        var date = $('#ddwpc-filter-before')[0];
+        if (date.validity && !date.validity.valid) return null;
+        return {
+            filter_status: $('#ddwpc-filter-status').val(),
+            filter_post_type: $('#ddwpc-filter-post-type').val(),
+            filter_before: date.value
+        };
     }
 
-    function runDeletion(action, scopes, $button, originalText) {
+    // Describes the active filters for the confirmation, e.g. "Status: Spam".
+    function describeFilters() {
+        return $('#ddwpc-filters').find('select, input').map(function() {
+            if (!this.value) return null;
+            var value = $(this).is('select') ? $(this).find('option:selected').text() : new Date(this.value + 'T00:00:00').toLocaleDateString(document.documentElement.lang || undefined);
+            return $('label[for="' + this.id + '"]').text() + ': ' + value;
+        }).get();
+    }
+
+    function fetchCounts(filters) {
+        return $.post(ddwpcAjax.ajaxurl, $.extend({ action: 'ddwpc_get_counts', nonce: ddwpcAjax.nonce }, filters));
+    }
+
+    var countRequest = 0;
+    function refreshCounts() {
+        var request = ++countRequest;
+        var filters = readFilters();
+        var $counts = $('.ddwpc-scope-count');
+        $counts.text('–');
+        if (!filters) return;
+        fetchCounts(filters).done(function(response) {
+            // A slower answer for earlier filters must not replace newer numbers.
+            if (request !== countRequest || !response || !response.success) return;
+            $counts.each(function() {
+                $(this).text(response.data[$(this).data('scope')]);
+            });
+            $('.ddwpc-count strong').text(response.data.public_spam);
+        });
+    }
+    $('#ddwpc-filters').on('change', 'select, input', refreshCounts);
+
+    // The hint is only in the page until it was shown once to this administrator.
+    function showReviewHint() {
+        var $hint = $('#ddwpc-review-hint');
+        if (!$hint.length || $hint.is(':visible')) return;
+        $hint.show();
+        $.post(ddwpcAjax.ajaxurl, { action: 'ddwpc_review_hint_shown', nonce: ddwpcAjax.nonce });
+    }
+    $('#ddwpc-review-hint-dismiss').on('click', function() {
+        $('#ddwpc-review-hint').remove();
+    });
+
+    // Only one count, deletion or closing action at a time. Buttons that the server
+    // rendered as disabled stay disabled.
+    var $actionButtons = $('#delete-spam-comments, #delete-all-comments, #ddwpc-close-all-now').not(':disabled');
+    function setBusy(busy) {
+        $actionButtons.prop('disabled', busy);
+    }
+
+    // Counts again with exactly the filters that will be used for deletion. The
+    // answer includes the highest comment ID, so later comments are not deleted.
+    function countAndConfirm($button, filters, getMessage, onConfirm) {
+        setBusy(true);
+        fetchCounts(filters).done(function(response) {
+            setBusy(false);
+            if (!response || !response.success) {
+                showMessage((response && response.data && response.data.message) || ddwpcAjax.error_counts, 'error');
+                return;
+            }
+            var message = getMessage(response.data);
+            if (!message) return;
+            $button.trigger('focus');
+            showConfirmDialog(message, function(confirmed) {
+                if (confirmed) onConfirm(response.data.max_id);
+            });
+        }).fail(function() {
+            setBusy(false);
+            showMessage(ddwpcAjax.error_counts, 'error');
+        });
+    }
+
+    function runDeletion(action, scopes, filters, maxId, $button, originalText) {
         var cursor = 0;
         var deleted = 0;
-        $button.text(ddwpcAjax.deleting).prop('disabled', true);
+        $button.text(ddwpcAjax.deleting);
+        setBusy(true);
+        function finish() {
+            $button.text(originalText);
+            setBusy(false);
+        }
         function nextBatch() {
-            $.post(ddwpcAjax.ajaxurl, {
-                action: action, nonce: ddwpcAjax.nonce, cursor: cursor, scopes: scopes
-            }).done(function(response) {
+            $.post(ddwpcAjax.ajaxurl, $.extend({
+                action: action, nonce: ddwpcAjax.nonce, cursor: cursor, max_id: maxId, scopes: scopes
+            }, filters)).done(function(response) {
                 if (!response || !response.success) {
                     deleted += Number(response && response.data && response.data.deleted || 0);
                     $('#ddwpc-progress').text(deleted + ' ' + ddwpcAjax.deleted_so_far);
                     showMessage((response && response.data && response.data.message) || ddwpcAjax.error_delete_all, 'error');
-                    $button.text(originalText).prop('disabled', false);
+                    finish();
                     refreshCounts();
                     return;
                 }
@@ -76,11 +155,12 @@ jQuery(document).ready(function($) {
                     nextBatch();
                     return;
                 }
-                $button.text(originalText).prop('disabled', false);
+                finish();
                 showMessage(response.data.message, 'success');
                 refreshCounts();
+                if (deleted > 0) showReviewHint();
             }).fail(function() {
-                $button.text(originalText).prop('disabled', false);
+                finish();
                 showMessage(ddwpcAjax.network_error_all, 'error');
                 refreshCounts();
             });
@@ -90,8 +170,11 @@ jQuery(document).ready(function($) {
 
     $('#delete-spam-comments').on('click', function() {
         var $button = $(this);
-        showConfirmDialog(ddwpcAjax.confirm_delete_spam, function(confirmed) {
-            if (confirmed) runDeletion('ddwpc_delete_spam', ['public'], $button, ddwpcAjax.delete_spam_button);
+        countAndConfirm($button, {}, function(counts) {
+            $('.ddwpc-count strong').text(counts.public_spam);
+            return ddwpcAjax.confirm_delete_spam;
+        }, function(maxId) {
+            runDeletion('ddwpc_delete_spam', ['public'], {}, maxId, $button, ddwpcAjax.delete_spam_button);
         });
     });
 
@@ -102,16 +185,28 @@ jQuery(document).ready(function($) {
             showMessage(ddwpcAjax.choose_scope, 'error');
             return;
         }
-        var count = 0;
-        $.each(scopes, function(_, scope) {
-            count += Number($('.ddwpc-scope-count[data-scope="' + scope + '"]').text()) || 0;
-        });
-        if (!count) {
-            showMessage(ddwpcAjax.no_matching_comments, 'error');
+        var filters = readFilters();
+        if (!filters) {
+            showMessage(ddwpcAjax.invalid_filter, 'error');
             return;
         }
-        showConfirmDialog(ddwpcAjax.confirm_delete_selected.replace('%d', count), function(confirmed) {
-            if (confirmed) runDeletion('ddwpc_delete_all', scopes, $button, ddwpcAjax.delete_all_button);
+        var descriptions = describeFilters();
+        countAndConfirm($button, filters, function(counts) {
+            var count = 0;
+            $.each(scopes, function(_, scope) {
+                count += Number(counts[scope]) || 0;
+            });
+            if (!count) {
+                showMessage(descriptions.length ? ddwpcAjax.no_filtered_comments : ddwpcAjax.no_matching_comments, 'error');
+                return null;
+            }
+            var lines = [ddwpcAjax.confirm_delete_selected.replace('%d', count)];
+            if (counts.reactions && scopes.indexOf('notes') !== -1) {
+                lines.push(ddwpcAjax.confirm_reactions.replace('%d', counts.reactions));
+            }
+            return lines.concat(descriptions).join('\n');
+        }, function(maxId) {
+            runDeletion('ddwpc_delete_all', scopes, filters, maxId, $button, ddwpcAjax.delete_all_button);
         });
     });
 
@@ -170,12 +265,14 @@ jQuery(document).ready(function($) {
         var $count  = $notice.find('.ddwpc-open-posts-count');
         showConfirmDialog(ddwpcAjax.confirm_close_posts, function(confirmed) {
             if (!confirmed) return;
-            $button.text(ddwpcAjax.closing_now).prop('disabled', true);
+            $button.text(ddwpcAjax.closing_now);
+            setBusy(true);
             $.post(ddwpcAjax.ajaxurl, {
             action: 'ddwpc_close_all_now',
             nonce: ddwpcAjax.nonce
             }, function(response) {
-            $button.text(ddwpcAjax.close_all_now_button).prop('disabled', false);
+            $button.text(ddwpcAjax.close_all_now_button);
+            setBusy(false);
             if (response.success) {
                 showMessage(response.data.message, 'success');
                 if (typeof response.data.remaining !== 'undefined') {
@@ -188,7 +285,8 @@ jQuery(document).ready(function($) {
                 showMessage((response.data && response.data.message) || ddwpcAjax.error_close_all_now, 'error');
             }
             }).fail(function() {
-            $button.text(ddwpcAjax.close_all_now_button).prop('disabled', false);
+            $button.text(ddwpcAjax.close_all_now_button);
+            setBusy(false);
             showMessage(ddwpcAjax.network_error_close_all_now, 'error');
             });
         });

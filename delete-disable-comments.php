@@ -3,7 +3,7 @@
  * Plugin Name: Delete & Disable Comments – Bulk Delete Spam & All Comments
  * Plugin URI: https://www.ostheimer.at/leistungen/wordpress-plugins/delete-disable-comments
  * Description: Review comment counts, clean up selected types, export CSV, and disable public comments without losing editor Notes.
- * Version: 1.1.1
+ * Version: 1.2.0
  * Author: Andreas Ostheimer
  * Author URI: https://www.ostheimer.at/
  * License: GPL v2 or later
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Removed direct loading of wp-load.php via require_once to comply with review.
 
 // Define plugin constants
-define('DDWPC_VERSION', '1.1.1');
+define('DDWPC_VERSION', '1.2.0');
 define('DDWPC_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('DDWPC_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -65,6 +65,8 @@ function ddwpc_admin_enqueue_scripts($hook) {
             'confirm_delete_spam' => esc_html__('Permanently delete spam from public comments?', 'delete-disable-comments'),
             // translators: %d is the number of comments selected for deletion.
             'confirm_delete_selected' => esc_html__('Permanently delete %d selected comments? Exporting CSV does not create a restorable backup.', 'delete-disable-comments'),
+            // translators: %d is the number of reactions deleted together with editor Notes.
+            'confirm_reactions' => esc_html__('Reactions to editor Notes included: %d', 'delete-disable-comments'),
             'confirm_close_posts' => esc_html__('Permanently close comments and pings on existing posts? The toggle cannot undo this change.', 'delete-disable-comments'),
             'deleting' => esc_html__('Deleting...', 'delete-disable-comments'),
             'updating' => esc_html__('Updating...', 'delete-disable-comments'),
@@ -72,6 +74,9 @@ function ddwpc_admin_enqueue_scripts($hook) {
             'deleted_so_far' => esc_html__('comments deleted so far.', 'delete-disable-comments'),
             'choose_scope' => esc_html__('Choose at least one comment type.', 'delete-disable-comments'),
             'no_matching_comments' => esc_html__('No comments match the selected types.', 'delete-disable-comments'),
+            'no_filtered_comments' => esc_html__('No comments match the selected types and filters.', 'delete-disable-comments'),
+            'invalid_filter' => esc_html__('Invalid filter. Check status, content type and date.', 'delete-disable-comments'),
+            'error_counts' => esc_html__('Could not read comment counts.', 'delete-disable-comments'),
             'success_delete_spam' => esc_html__('Spam comments have been successfully deleted.', 'delete-disable-comments'),
             'success_delete_all' => esc_html__('All comments have been successfully deleted.', 'delete-disable-comments'),
             'error_delete_spam' => esc_html__('Error deleting spam comments.', 'delete-disable-comments'),

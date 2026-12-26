@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Delete & Disable Comments 1.1.0\n"
+"Project-Id-Version: Delete & Disable Comments 1.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/ostheimer/delete-disable-wp-comments/issues\n"
 "POT-Creation-Date: 2026-09-23 20:19+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -339,4 +339,56 @@ msgstr ""
 
 #: wp-content/plugins/delete-disable-comments/admin/admin-page.php:150
 msgid "WordPress plugin support"
+msgstr ""
+
+msgid "Limit deletion (optional)"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Any status"
+msgstr ""
+
+msgid "Approved"
+msgstr ""
+
+msgid "Pending"
+msgstr ""
+
+msgid "Spam"
+msgstr ""
+
+msgid "Trash"
+msgstr ""
+
+msgid "Content type"
+msgstr ""
+
+msgid "Any content type"
+msgstr ""
+
+msgid "Written before"
+msgstr ""
+
+msgid "The numbers above show what matches these filters. Comments written on the chosen day are kept."
+msgstr ""
+
+msgid "Invalid filter. Check status, content type and date."
+msgstr ""
+
+msgid "No comments match the selected types and filters."
+msgstr ""
+
+msgid "Cleanup finished. If this plugin helped you, a short review on WordPress.org helps other site owners find it."
+msgstr ""
+
+msgid "Write a review"
+msgstr ""
+
+msgid "No thanks"
+msgstr ""
+
+#. translators: %d is the number of reactions deleted together with editor Notes.
+msgid "Reactions to editor Notes included: %d"
 msgstr ""

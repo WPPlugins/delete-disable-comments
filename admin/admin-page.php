@@ -19,6 +19,17 @@ function ddwpc_admin_page() {
             <div class="notice notice-error"><p><?php esc_html_e('Could not read comment counts. Cleanup is unavailable until the database can be read.', 'delete-disable-comments'); ?></p></div>
         <?php endif; ?>
         
+        <?php if (!get_user_meta(get_current_user_id(), 'ddwpc_review_hint_shown', true)) : ?>
+            <?php // Revealed once by the script after the first successful cleanup. ?>
+            <div class="notice notice-info inline" id="ddwpc-review-hint" role="status" style="display: none;">
+                <p>
+                    <?php esc_html_e('Cleanup finished. If this plugin helped you, a short review on WordPress.org helps other site owners find it.', 'delete-disable-comments'); ?>
+                    <a href="https://wordpress.org/support/plugin/delete-disable-comments/reviews/#new-post" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Write a review', 'delete-disable-comments'); ?></a>
+                    <button type="button" class="button-link" id="ddwpc-review-hint-dismiss"><?php esc_html_e('No thanks', 'delete-disable-comments'); ?></button>
+                </p>
+            </div>
+        <?php endif; ?>
+
         <div class="ddwpc-admin-grid">
             <div class="card ddwpc-card ddwpc-card-spam">
                 <div class="ddwpc-card-icon" aria-hidden="true">
@@ -54,6 +65,30 @@ function ddwpc_admin_page() {
                         </label>
                     <?php endforeach; ?>
                 </fieldset>
+                <fieldset class="ddwpc-filters" id="ddwpc-filters">
+                    <legend><?php esc_html_e('Limit deletion (optional)', 'delete-disable-comments'); ?></legend>
+                    <label for="ddwpc-filter-status"><?php esc_html_e('Status', 'delete-disable-comments'); ?></label>
+                    <select id="ddwpc-filter-status">
+                        <option value=""><?php esc_html_e('Any status', 'delete-disable-comments'); ?></option>
+                        <option value="approved"><?php esc_html_e('Approved', 'delete-disable-comments'); ?></option>
+                        <option value="pending"><?php esc_html_e('Pending', 'delete-disable-comments'); ?></option>
+                        <option value="spam"><?php esc_html_e('Spam', 'delete-disable-comments'); ?></option>
+                        <option value="trash"><?php esc_html_e('Trash', 'delete-disable-comments'); ?></option>
+                    </select>
+                    <label for="ddwpc-filter-post-type"><?php esc_html_e('Content type', 'delete-disable-comments'); ?></label>
+                    <select id="ddwpc-filter-post-type">
+                        <option value=""><?php esc_html_e('Any content type', 'delete-disable-comments'); ?></option>
+                        <?php
+                        foreach (null === $scope_counts ? array() : $scope_counts['post_types'] as $post_type) :
+                            $post_type_object = get_post_type_object($post_type);
+                            ?>
+                            <option value="<?php echo esc_attr($post_type); ?>"><?php echo esc_html($post_type_object ? $post_type_object->labels->name : $post_type); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <label for="ddwpc-filter-before"><?php esc_html_e('Written before', 'delete-disable-comments'); ?></label>
+                    <input type="date" id="ddwpc-filter-before">
+                </fieldset>
+                <p class="description"><?php esc_html_e('The numbers above show what matches these filters. Comments written on the chosen day are kept.', 'delete-disable-comments'); ?></p>
                 <button class="button button-primary ddwpc-button-danger" data-cy="delete-all-btn" id="delete-all-comments" <?php disabled(null === $scope_counts); ?>>
                     <?php esc_html_e('Delete Selected Comments', 'delete-disable-comments'); ?>
                 </button>

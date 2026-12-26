@@ -2,7 +2,7 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Delete & Disable Comments 1.1.0\n"
+"Project-Id-Version: Delete & Disable Comments 1.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/ostheimer/delete-disable-wp-comments/issues\n"
 "POT-Creation-Date: 2024-03-23 09:07+0100\n"
 "PO-Revision-Date: 2024-03-23 09:24+0100\n"
@@ -369,3 +369,55 @@ msgstr "Ja"
 #: wp-content/plugins/delete-disable-comments/admin/admin-page.php:141
 msgid "No"
 msgstr "Nein"
+
+msgid "Limit deletion (optional)"
+msgstr "Löschung eingrenzen (optional)"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Any status"
+msgstr "Jeder Status"
+
+msgid "Approved"
+msgstr "Freigegeben"
+
+msgid "Pending"
+msgstr "Ausstehend"
+
+msgid "Spam"
+msgstr "Spam"
+
+msgid "Trash"
+msgstr "Papierkorb"
+
+msgid "Content type"
+msgstr "Inhaltstyp"
+
+msgid "Any content type"
+msgstr "Jeder Inhaltstyp"
+
+msgid "Written before"
+msgstr "Geschrieben vor dem"
+
+msgid "The numbers above show what matches these filters. Comments written on the chosen day are kept."
+msgstr "Die Zahlen oben zeigen, was diesen Filtern entspricht. Kommentare vom gewählten Tag bleiben erhalten."
+
+msgid "Invalid filter. Check status, content type and date."
+msgstr "Ungültiger Filter. Status, Inhaltstyp und Datum prüfen."
+
+msgid "No comments match the selected types and filters."
+msgstr "Keine Kommentare entsprechen den ausgewählten Typen und Filtern."
+
+msgid "Cleanup finished. If this plugin helped you, a short review on WordPress.org helps other site owners find it."
+msgstr "Bereinigung abgeschlossen. Wenn Ihnen das Plugin geholfen hat, hilft eine kurze Bewertung auf WordPress.org anderen Website-Betreibern, es zu finden."
+
+msgid "Write a review"
+msgstr "Bewertung schreiben"
+
+msgid "No thanks"
+msgstr "Nein danke"
+
+#. translators: %d is the number of reactions deleted together with editor Notes.
+msgid "Reactions to editor Notes included: %d"
+msgstr "Davon Reaktionen auf Editor-Notizen: %d"
